@@ -14,7 +14,7 @@ export function DataProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const fetchItems = useCallback(async (page = 1, limit = 10, query = '') => {
+  const fetchItems = useCallback(async (page = 1, limit = 12, query = '') => {
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -60,11 +60,11 @@ export function DataProvider({ children }) {
 
   const searchItems = useCallback((query) => {
     setSearchQuery(query);
-    fetchItems(1, 10, query); // Reset to page 1 when searching
+    fetchItems(1, 12, query); // Reset to page 1 when searching
   }, [fetchItems]);
 
   const changePage = useCallback((page) => {
-    fetchItems(page, 10, searchQuery);
+    fetchItems(page, 12, searchQuery);
   }, [fetchItems, searchQuery]);
 
   return (
