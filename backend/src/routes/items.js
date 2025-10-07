@@ -14,19 +14,39 @@ function readData() {
 router.get('/', (req, res, next) => {
   try {
     const data = readData();
-    const { limit, q } = req.query;
+    const { page = 1, limit = 10, q } = req.query;
+    
+    // Parse and validate pagination parameters
+    const pageNum  = Math.max(1, parseInt(page, 10));
+    const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10))); // Cap at 100 items per page
+    
     let results = data;
 
-    if (q) {
-      // Simple substring search (sub‑optimal)
-      results = results.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
+    // Apply search filter if query parameter is provided
+    if (q && q.trim()) {
+      results = results.filter(item => 
+        item.name.toLowerCase().includes(q.toLowerCase().trim())
+      );
     }
 
-    if (limit) {
-      results = results.slice(0, parseInt(limit));
-    }
+    // Calculate pagination
+    const totalItems = results.length;
+    const totalPages = Math.ceil(totalItems / limitNum);
+    const startIndex = (pageNum - 1) * limitNum;
+    const endIndex   = startIndex + limitNum;
+    
+    // Apply pagination
+    const paginatedResults = results.slice(startIndex, endIndex);
 
-    res.json(results);
+    // Return paginated response
+    res.json({
+      items: paginatedResults,
+      totalItems,
+      totalPages,
+      currentPage: pageNum,
+      hasNextPage: pageNum < totalPages,
+      hasPrevPage: pageNum > 1
+    });
   } catch (err) {
     next(err);
   }

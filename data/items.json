@@ -3,5 +3,20 @@
   { "id": 2, "name": "Noise Cancelling Headphones", "category": "Electronics", "price": 399 },
   { "id": 3, "name": "Ultra‑Wide Monitor", "category": "Electronics", "price": 999 },
   { "id": 4, "name": "Ergonomic Chair", "category": "Furniture", "price": 799 },
-  { "id": 5, "name": "Standing Desk", "category": "Furniture", "price": 1199 }
+  { "id": 5, "name": "Standing Desk", "category": "Furniture", "price": 1199 },
+  { "id": 6, "name": "Wireless Mouse", "category": "Electronics", "price": 79 },
+  { "id": 7, "name": "Mechanical Keyboard", "category": "Electronics", "price": 199 },
+  { "id": 8, "name": "Office Lamp", "category": "Furniture", "price": 149 },
+  { "id": 9, "name": "Webcam HD", "category": "Electronics", "price": 129 },
+  { "id": 10, "name": "Desk Organizer", "category": "Furniture", "price": 49 },
+  { "id": 11, "name": "Gaming Chair", "category": "Furniture", "price": 599 },
+  { "id": 12, "name": "Smartphone", "category": "Electronics", "price": 899 },
+  { "id": 13, "name": "Tablet Pro", "category": "Electronics", "price": 1299 },
+  { "id": 14, "name": "Bookshelf", "category": "Furniture", "price": 299 },
+  { "id": 15, "name": "Bluetooth Speaker", "category": "Electronics", "price": 199 },
+  { "id": 16, "name": "Coffee Table", "category": "Furniture", "price": 399 },
+  { "id": 17, "name": "Smart Watch", "category": "Electronics", "price": 399 },
+  { "id": 18, "name": "Office Plant", "category": "Furniture", "price": 29 },
+  { "id": 19, "name": "External Hard Drive", "category": "Electronics", "price": 149 },
+  { "id": 20, "name": "Filing Cabinet", "category": "Furniture", "price": 199 }
 ]
