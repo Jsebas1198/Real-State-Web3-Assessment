@@ -2,6 +2,7 @@ const express = require('express');
 const fs = require('fs').promises; // Use promises API for async operations
 const path = require('path');
 const router = express.Router();
+const statsCache = require('../utils/statsCache');
 const DATA_PATH = path.join(__dirname, '../../../data/items.json');
 
 /**
@@ -229,7 +230,11 @@ router.post('/', async (req, res, next) => {
     // Step 5: Async file write - doesn't block other requests
     await writeData(data);
     
-    // Step 6: Return created item
+    // Step 6: Invalidate stats cache (data has changed)
+    // This ensures GET /api/stats returns updated statistics
+    statsCache.invalidate();
+    
+    // Step 7: Return created item
     res.status(201).json(sanitizedItem);
   } catch (err) {
     // Proper error handling for async operations

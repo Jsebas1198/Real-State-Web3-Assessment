@@ -33,6 +33,8 @@ if (process.env.NODE_ENV === 'production') {
     });
 }
 
+const statsCache = require('./utils/statsCache');
+
 const startServer = (port) => {
     initRuntimeConfig();
     const server = app.listen(port, () => {
@@ -41,6 +43,10 @@ const startServer = (port) => {
 
     const shutdownHandler = (signal) => {
         console.log(`\nCaught ${signal}. Shutting down gracefully...`);
+        
+        // Clean up cache resources
+        statsCache.destroy();
+        
         server.close(() => {
             console.log('Server closed. Port released.');
             process.exit(0);
