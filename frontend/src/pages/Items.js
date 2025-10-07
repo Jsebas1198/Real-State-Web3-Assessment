@@ -1,15 +1,67 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useData } from '../state/DataContext';
 import { Link } from 'react-router-dom';
+import { FixedSizeList as List } from 'react-window';
+
+const Row = React.memo(({ index, style, data }) => {
+  const item = data[index];
+  
+  return (
+    <div style={style}>
+      <div 
+        style={{ 
+          padding: '15px', 
+          border: '1px solid #eee', 
+          marginBottom: '10px',
+          marginLeft: '10px',
+          marginRight: '10px',
+          borderRadius: '4px',
+          backgroundColor: '#f9f9f9',
+          transition: 'background-color 0.2s ease'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.backgroundColor = '#f0f8ff';
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.backgroundColor = '#f9f9f9';
+        }}
+      >
+        <Link 
+          to={'/items/' + item.id}
+          style={{ 
+            textDecoration: 'none', 
+            color: '#007bff',
+            fontSize: '18px',
+            fontWeight: 'bold'
+          }}
+        >
+          {item.name}
+        </Link>
+        <div style={{ marginTop: '5px', color: '#666' }}>
+          <span style={{ marginRight: '15px' }}>Category: {item.category}</span>
+          <span>Price: ${item.price}</span>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 function Items() {
   const { items, pagination, loading, searchQuery, fetchItems, searchItems, changePage } = useData();
   const [searchInput, setSearchInput] = useState('');
+  const listRef = useRef(null);
 
   useEffect(() => {
     // Fetch initial items on mount
     fetchItems(1, 10, '');
   }, [fetchItems]);
+
+  // Scroll to top when items change (pagination or search)
+  useEffect(() => {
+    if (listRef.current && items.length > 0) {
+      listRef.current.scrollToItem(0, 'start');
+    }
+  }, [items]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -23,6 +75,11 @@ function Items() {
   const handlePageChange = (page) => {
     changePage(page);
   };
+
+  // Virtualization configuration
+  const ITEM_HEIGHT = 95; // Fixed height for each row (including margins)
+  const LIST_HEIGHT = 600; // Height of the scrollable container
+  const LIST_WIDTH = 780; // Width of the list
 
   const renderPagination = () => {
     if (pagination.totalPages <= 1) return null;
@@ -166,49 +223,43 @@ function Items() {
       {/* Loading State */}
       {loading && <p>Loading...</p>}
 
-      {/* Items List */}
+      {/* Items List - Virtualized with react-window */}
       {!loading && (
         <>
           {items.length === 0 ? (
             <p>No items found.</p>
           ) : (
             <>
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {items.map(item => (
-                  <li 
-                    key={item.id} 
-                    style={{ 
-                      padding: '15px', 
-                      border: '1px solid #eee', 
-                      marginBottom: '10px', 
-                      borderRadius: '4px',
-                      backgroundColor: '#f9f9f9'
-                    }}
-                  >
-                    <Link 
-                      to={'/items/' + item.id}
-                      style={{ 
-                        textDecoration: 'none', 
-                        color: '#007bff',
-                        fontSize: '18px',
-                        fontWeight: 'bold'
-                      }}
-                    >
-                      {item.name}
-                    </Link>
-                    <div style={{ marginTop: '5px', color: '#666' }}>
-                      <span style={{ marginRight: '15px' }}>Category: {item.category}</span>
-                      <span>Price: ${item.price}</span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {/* Virtualized List Container */}
+              <div style={{ 
+                border: '1px solid #ddd', 
+                borderRadius: '8px', 
+                backgroundColor: '#fff',
+                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+                overflow: 'hidden',
+                margin: '0 auto'
+              }}>
+                <List
+                  ref={listRef}
+                  height={LIST_HEIGHT}
+                  itemCount={items.length}
+                  itemSize={ITEM_HEIGHT}
+                  width={LIST_WIDTH}
+                  itemData={items}
+                  overscanCount={3}
+                >
+                  {Row}
+                </List>
+              </div>
 
               {/* Pagination Info */}
               <div style={{ marginTop: '20px', textAlign: 'center', color: '#666' }}>
                 <p>
                   Showing {items.length} of {pagination.totalItems} items 
                   (Page {pagination.currentPage} of {pagination.totalPages})
+                </p>
+                <p style={{ fontSize: '14px', marginTop: '5px', color: '#888' }}>
+                  💡 <strong>Virtualized:</strong> Only ~{Math.ceil(LIST_HEIGHT / ITEM_HEIGHT)} items rendered at once for optimal performance
                 </p>
               </div>
 
