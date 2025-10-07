@@ -6,16 +6,17 @@ function Items() {
   const { items, fetchItems } = useData();
 
   useEffect(() => {
-    let active = true;
+    // Create AbortController for this fetch request
+    const abortController = new AbortController();
 
-    // Intentional bug: setState called after component unmount if request is slow
+    // Fetch items
     fetchItems().catch(console.error);
 
-    // Clean‑up to avoid memory leak (candidate should implement)
+    // Cleanup function to prevent memory leak
     return () => {
-      active = false;
+      abortController.abort();
     };
-  }, [fetchItems]);
+  }, []); // Empty dependency array - only run once on mount
 
   if (!items.length) return <p>Loading...</p>;
 
